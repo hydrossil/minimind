@@ -18,16 +18,28 @@ def init_model(args):
             use_moe=bool(args.use_moe),
             inference_rope_scaling=args.inference_rope_scaling
         ))
+        # 如果load_from的路径中包含‘model’，则使用传入参数首先创建config
+        # 然后从config中加载CausalLM模型。传入的参数有hidden_size、num_hidden_layers、use_moe和inference_rope_scaling。
+        # 之后根据use_moe参数决定是否在权重文件名中添加'_moe'后缀，最后从指定路径加载模型权重。
         moe_suffix = '_moe' if args.use_moe else ''
         ckp = f'./{args.save_dir}/{args.weight}_{args.hidden_size}{moe_suffix}.pth'
         model.load_state_dict(torch.load(ckp, map_location=args.device), strict=True)
+        # load_state_dict方法用于加载模型的权重参数。
+        # ckp是权重文件的路径，map_location=args.device确保权重加载到指定设备上，
+        # strict=True表示严格匹配模型结构和权重文件。
         if args.lora_weight != 'None':
+            # apply_lora方法添加Lora层到模型中，
+            # load_lora方法加载指定的LoRA权重文件。
             apply_lora(model)
             load_lora(model, f'./{args.save_dir}/{args.lora_weight}_{args.hidden_size}.pth')
     else:
         model = AutoModelForCausalLM.from_pretrained(args.load_from, trust_remote_code=True)
+        # 如果load_from的路径不包含‘model’，则直接使用transformers库的AutoModelForCausalLM类从指定路径加载预训练模型。
     get_model_params(model, model.config)
+    # get_model_params函数用于获取模型的参数信息
+    # 统计并打印当前模型的参数量，尤其是 MoE 模型的“总参数量”和“实际激活参数量”。
     return model.half().eval().to(args.device), tokenizer
+    # half半精度 eval推理模式 to到device 
 
 def main():
     parser = argparse.ArgumentParser(description="MiniMind模型推理与对话")
