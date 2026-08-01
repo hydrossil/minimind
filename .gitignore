@@ -3,4 +3,7 @@ __pycache__/
 .DS_Store
 out
 website/
-docs-minimind/
+docs-minimind/.venv/
+.venv/
+.jupyter-data/
+jupyter/

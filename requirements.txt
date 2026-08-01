@@ -28,5 +28,7 @@ streamlit==1.50.0
 einops==0.8.1
 swanlab==0.7.11
 modelscope==1.37.0
+notebook==7.6.1
+ipython==8.39.0
 # torch==2.6.0
 # torchvision==0.21.0
